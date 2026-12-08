@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>Cyber G Control</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Cyber G <span>Control</span></div>
+  <button id="conn-pill" class="pill off" aria-live="polite"><i></i><span>Not connected</span></button>
+</header>
+
+<main>
+  <!-- GUITAR -->
+  <section id="tab-guitar" class="tab active">
+    <div id="connect-card" class="card">
+      <h2>Connect your guitar</h2>
+      <ol class="steps">
+        <li>Turn the Cyber G on.</li>
+        <li>Close the Enya app or disconnect it. The guitar only talks to one app at a time.</li>
+        <li>Tap Connect and pick your guitar from the list.</li>
+      </ol>
+      <button id="btn-connect" class="primary big">Connect guitar</button>
+      <div class="row small-links">
+        <button id="btn-connect-all" class="link">Guitar not in the list?</button>
+        <button id="btn-demo" class="link">Try demo guitar</button>
+      </div>
+      <p id="connect-msg" class="msg"></p>
+    </div>
+
+    <div id="guitar-panel" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Right now</h2><button id="btn-refresh" class="ghost">Refresh</button></div>
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div class="card">
+        <h3>Preset</h3>
+        <div class="seg" id="seg-preset"></div>
+        <h3>Play Mode</h3>
+        <div class="seg" id="seg-mode"></div>
+        <p class="hint">Simplified strums for you. Assisted lets you strum and pick a solo sound.</p>
+        <h3>Solo sound</h3>
+        <div class="chips" id="chips-sound"></div>
+        <p class="hint" id="sound-hint"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Chord pads</h2><label class="toggle"><input type="checkbox" id="pro-view"> All 21 spots</label></div>
+        <p class="hint">Tap a pad to pick its chord, then send. A backup is saved before every change.</p>
+        <div id="pads" class="pads"></div>
+        <div class="row" id="pad-actions" hidden>
+          <button id="btn-send-pads" class="primary">Send to guitar</button>
+          <button id="btn-discard-pads" class="ghost">Discard</button>
+        </div>
+        <details class="sub">
+          <summary>Backups</summary>
+          <div id="backup-list"></div>
+        </details>
+      </div>
+
+      <details class="card log">
+        <summary>Bluetooth log</summary>
+        <pre id="log"></pre>
+      </details>
+      <button id="btn-disconnect" class="ghost wide">Disconnect</button>
+    </div>
+  </section>
+
+  <!-- SONGS -->
+  <section id="tab-songs" class="tab">
+    <div class="card-head"><h2>Songs</h2><button id="btn-new-song" class="primary">+ New song</button></div>
+    <div id="song-list"></div>
+    <div class="row">
+      <label class="ghost file">Import song file<input type="file" id="import-song" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+
+  <!-- SONG EDITOR -->
+  <section id="tab-song" class="tab">
+    <div class="card-head"><button id="btn-back-songs" class="ghost">‹ Songs</button><div class="row">
+      <button id="btn-export-song" class="ghost">Share</button>
+      <button id="btn-delete-song" class="ghost danger">Delete</button></div></div>
+    <div class="card">
+      <p id="builtin-note" class="hint" hidden>This is a built-in song. Your changes are saved on this phone.</p>
+      <label>Title<input id="f-title"></label>
+      <label>Artist<input id="f-artist"></label>
+      <div class="row2">
+        <label>Tempo (BPM)<input id="f-bpm" type="number" min="40" max="240" inputmode="numeric"></label>
+        <label>Strumming<select id="f-strum"></select></label>
+      </div>
+      <label>Chords <span class="hint inline">one word per bar · <code>[Verse] G Em C D x4</code> · <code>C/G</code> splits a bar</span>
+        <textarea id="f-chart" rows="7" spellcheck="false" autocapitalize="off"></textarea></label>
+      <p id="chart-info" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Pads for this song</h3>
+      <p class="hint">Filled in from the chords above. Tap a pad to change it. Empty pads keep what's on the guitar.</p>
+      <div id="song-pads" class="pads"></div>
+      <button id="btn-auto-pads" class="link">Reset to automatic</button>
+    </div>
+
+    <div class="card">
+      <h3>Guitar setup</h3>
+      <div class="row2">
+        <label>Preset<select id="f-preset"><option value="0">Keep current</option><option value="1">Preset 1</option><option value="2">Preset 2</option><option value="3">Preset 3</option></select></label>
+        <label>Play Mode<select id="f-mode"><option value="assisted">Assisted</option><option value="simplified">Simplified</option></select></label>
+      </div>
+      <label>Solo sound<select id="f-sound"></select></label>
+    </div>
+
+    <div class="card">
+      <h3>Recording</h3>
+      <p class="hint">Add your own copy of the song (MP3, M4A, WAV, OGG) so it plays along. It stays on this phone.</p>
+      <div class="row">
+        <label class="ghost file">Choose audio file<input type="file" id="f-audio" accept="audio/*" hidden></label>
+        <button id="btn-remove-audio" class="ghost danger" hidden>Remove</button>
+      </div>
+      <p id="audio-info" class="msg"></p>
+    </div>
+
+    <div class="sticky-actions">
+      <button id="btn-setup-song" class="ghost">Set up guitar</button>
+      <button id="btn-play-song" class="primary">Play ▶</button>
+    </div>
+    <p id="setup-msg" class="msg"></p>
+  </section>
+</main>
+
+<!-- PLAY -->
+<div id="play" class="play" hidden>
+  <div class="play-top">
+    <button id="btn-play-close" class="ghost">‹ Back</button>
+    <div class="play-title"><b id="p-title"></b><span id="p-section"></span></div>
+    <span id="p-time" class="mono"></span>
+  </div>
+  <div class="now">
+    <div id="p-now" class="now-chord"><span class="pad-no"></span><b></b></div>
+    <div class="beats" id="p-beats"></div>
+    <div class="next">Next <b id="p-next"></b></div>
+  </div>
+  <canvas id="p-lane" class="lane"></canvas>
+  <div id="p-pads" class="pads mini"></div>
+  <input type="range" id="p-seek" min="0" max="1000" value="0" aria-label="Song position">
+  <div class="play-controls">
+    <button id="p-restart" class="ghost round" aria-label="Restart">⟲</button>
+    <button id="p-toggle" class="primary round big" aria-label="Play">▶</button>
+    <button id="p-back4" class="ghost round" aria-label="Back 4 bars">−4</button>
+  </div>
+  <div class="play-opts">
+    <label>Speed <select id="p-speed"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.7">70%</option><option value="0.6">60%</option><option value="0.5">50%</option></select></label>
+    <label class="toggle"><input type="checkbox" id="p-click"> Click</label>
+    <label class="toggle"><input type="checkbox" id="p-loop"> Loop section</label>
+  </div>
+  <div class="sync" id="p-sync" hidden>
+    <span class="hint">Recording out of sync?</span>
+    <button id="p-mark" class="ghost">Tap when bar 1 starts</button>
+    <button id="p-nudge-m" class="ghost">−0.05s</button>
+    <button id="p-nudge-p" class="ghost">+0.05s</button>
+  </div>
+</div>
+
+<!-- CHORD PICKER -->
+<div id="picker" class="sheet" hidden>
+  <div class="sheet-body">
+    <div class="card-head"><h2 id="picker-title">Pad</h2><button id="picker-close" class="ghost">Done</button></div>
+    <div id="picker-spots" class="seg"></div>
+    <div id="picker-roots" class="grid12"></div>
+    <div id="picker-types" class="seg"></div>
+    <button id="picker-clear" class="link" hidden>Leave this pad as it is on the guitar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<nav class="tabs">
+  <button data-tab="guitar" class="active">🎸<span>Guitar</span></button>
+  <button data-tab="songs">♪<span>Songs</span></button>
+</nav>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
